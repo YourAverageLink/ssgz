@@ -17,7 +17,7 @@ jobs:
             artifact_suffix: ""
             target_path: "windows/app"
           - name: MacOS Build arm64
-            os: macos-14
+            os: macos-15
             target: aarch64-apple-darwin
             artifact: macos
             artifact_suffix: _apple_silicon
