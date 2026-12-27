@@ -1279,6 +1279,7 @@ const CSWW_SAVE: &str = "/saves/csww.sav\0";
 
 fn reload_csww() {
     load_save_from_path(CSWW_SAVE);
+    reloader::soft_reset();
 }
 
 fn load_csww_entrance() {
