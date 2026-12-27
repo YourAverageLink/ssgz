@@ -1,10 +1,11 @@
-use crate::game::file_manager::{get_saved_save_files, get_skip_dat, initialize_write_save};
+use crate::game::file_io::{self, DVDFileHandle};
+use crate::game::file_manager::{self, get_saved_save_files, get_skip_dat, initialize_write_save};
+use crate::game::reloader::{self, soft_reset};
 use crate::game::save_file::{SavedSaveFiles, SkipData};
-use crate::game::reloader::soft_reset;
 use crate::system::printf;
+use alloc::vec;
 use core::ffi::{c_char, c_void};
 use core::mem::size_of;
-use alloc::vec;
 // #[repr(C)]
 // pub struct DVD_Command {
 // pub vtable:           u32,
@@ -42,69 +43,37 @@ use alloc::vec;
 // }
 // }
 
-extern "C" {
-    // fn requestFileLoadFromDiskOrDie(
-    // path: *const c_char,
-    // mount_direction: i32,
-    // heap: *mut Heap,
-    // ) -> *mut DVD_ToMainRam_Normal;
-    // fn requestFileLoadFromDisk(
-    // path: *const c_char,
-    // mount_direction: i32,
-    // heap: *mut Heap,
-    // ) -> *mut DVD_ToMainRam_Normal;
-    // fn Loader__request(
-    // loader: *mut Loader,
-    // path: *const c_char,
-    // mount_direction: i32,
-    // heap: *mut Heap,
-    // ) -> *mut c_void;
-    // fn __ct__Loader(loader: *mut Loader);
-    // fn DVD_Command__waitUntilDone(_: *mut DVD_Command);
-    // fn loadToMainRAM(
-    // path: *const c_char,
-    // dest: *mut u8,
-    // heap: *mut Heap,
-    // alloc_dir: EAllocDirection,
-    // offset: u32,
-    // p_read: *mut u32,
-    // p_file_size: *mut u32,
-    // );
-    // fn IsExistPath(path: *const c_char) -> bool;
-    fn DVDOpen(path: *const c_char, info: *mut c_void) -> bool;
-    fn DVDClose(info: *mut c_void);
-    fn DVDReadPrio(info: *mut c_void, dest: *mut c_void, size: i32, offset: i32, prio: i32) -> i32;
-    // fn allocOnCurrentHeap(count: usize) -> *mut c_void;
+#[no_mangle]
+pub fn load_practice_save(category: usize, save: i32) {
+    let sav_path = format!("/saves/{category}/saves.sav\0");
+    // let skip_path = format!("{dir}/skip.dat\0");
+    if let Some(file) = DVDFileHandle::open(&sav_path) {
+        let save_buf = get_saved_save_files();
+        file.read_from_array(save_buf, save, 0);
+        unsafe {
+            // printf("Successfully loaded wiiking2.sav!\n\0".as_ptr() as *const i8);
+            let skip_buf = get_skip_dat();
+            *skip_buf = (*save_buf).skipData;
+        }
+        initialize_write_save();
+        if !reloader::is_on_title_screen() {
+            file_manager::start_saved_file_maybe();
+        }
+    }
 }
 
-#[no_mangle]
-pub fn load_practice_save(dir: &str) {
-    unsafe {
-        let mut dvd_info = vec![0u8; 60usize];
-        let info_ptr = dvd_info.as_mut_ptr() as *mut c_void;
-        let sav_path = format!("{dir}/wiiking2.sav\0");
-        let skip_path = format!("{dir}/skip.dat\0");
-        if DVDOpen(sav_path.as_ptr() as *const c_char, info_ptr) {
-            let save_size = size_of::<SavedSaveFiles>();
-            let save_buf = get_saved_save_files();
-            DVDReadPrio(info_ptr, save_buf as *mut c_void, save_size as i32, 0, 2);
-            DVDClose(info_ptr);
-            initialize_write_save();
-            printf("Successfully loaded wiiking2.sav!\n\0".as_ptr() as *const i8);
-        } else {
-            return;
-        }
-        if DVDOpen(skip_path.as_ptr() as *const c_char, info_ptr) {
-            let skip_size = size_of::<SkipData>();
+pub fn load_save_from_path(path: &str) {
+    if let Some(file) = DVDFileHandle::open(path) {
+        let save_buf = get_saved_save_files();
+        file.read_into_ptr(save_buf, 0);
+        unsafe {
+            // printf("Successfully loaded wiiking2.sav!\n\0".as_ptr() as *const i8);
             let skip_buf = get_skip_dat();
-            DVDReadPrio(info_ptr, skip_buf as *mut c_void, skip_size as i32, 0, 2);
-            DVDClose(info_ptr);
-            printf("Successfully loaded skip.dat!\n\0".as_ptr() as *const i8);
-        } else {
-            return;
+            *skip_buf = (*save_buf).skipData;
         }
-
         initialize_write_save();
-        soft_reset();
+        if !reloader::is_on_title_screen() {
+            file_manager::start_saved_file_maybe();
+        }
     }
 }

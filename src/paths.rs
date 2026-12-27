@@ -49,6 +49,13 @@ pub fn extract_practice_saves_path(version: GameVersion) -> PathBuf {
     PathBuf::from(path_str)
 }
 
+pub fn practice_saves_dir(version: GameVersion) -> PathBuf {
+    let version_str = version
+        .path_name()
+        .expect("Supported version must have path name");
+    PathBuf::from("practice-saves").join(version_str)
+}
+
 pub fn extract_dol_exists(version: GameVersion) -> bool {
     modified_dol_path(version).exists()
 }

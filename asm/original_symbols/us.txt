@@ -16,6 +16,11 @@ main.dol:
     FileManager__GetCurrentFile: 0x80011210
     FileManager__SaveFileAToSelected: 0x8000e060
     FileManager__LoadSelectedToFileA: 0x8000d270
+    FileManager__getAreaT1: 0x8000c360
+    FileManager__getNightT1: 0x8000ca00
+    FileManager__getEntranceT1: 0x8000c860
+    FileManager__getForcedLayerT1: 0x8000c740
+    FileManager__getLoadRoomT1: 0x8000acd0
     # lwz r3,-0x4444(r13) ; FILE_MANAGER
     FILE_MANAGER: 0x80574ffc
     SAVE_MANAGER: 0x80575000
@@ -126,6 +131,7 @@ main.dol:
     FlagManager__getUncommittedFlags: 0x800bf5f0
     DungeonflagManager__setToValue: 0x800bf9f0
     FlagManger__copyAllFromSave: 0x800c01f0
+    FlagManager__commitAllFlagManagers: 0x800c02d0
     ItemflagManager__doCommit: 0x800c03f0
     StoryflagManager__doCommit: 0x800c0460
     # storyflag in r4
@@ -147,6 +153,7 @@ main.dol:
     Reloader__setReloadTrigger: 0x801bad90
     Reloader__triggerEntrance: 0x801bafa0
     Reloader__triggerExit: 0x801bb080
+    loadTitleScreen: 0x801B9C10
     isCurrentStage: 0x801bb3c0
     actuallyTriggerEntrance: 0x801bb5d0
     dScGame_c__getCamera: 0x801bb6f0

@@ -100,6 +100,7 @@ main.dol:
     FlagManager__getUncommittedFlags: 0x800bfb40
     DungeonflagManager__setToValue: 0x800bff40
     FlagManger__copyAllFromSave: 0x800c0740
+    FlagManager__commitAllFlagManagers: 0x800c0820
     ItemflagManager__doCommit: 0x800c0940
     StoryflagManager__doCommit: 0x800c09b0
     checkStoryflagIsSet: 0x80142540
@@ -118,6 +119,7 @@ main.dol:
     Reloader__setReloadTrigger: 0x801bb2c0
     Reloader__triggerEntrance: 0x801bb4d0
     Reloader__triggerExit: 0x801bb5b0
+    loadTitleScreen: 0x801BA140
     isCurrentStage: 0x801bb8f0
     actuallyTriggerEntrance: 0x801bbb00
     dScGame_c__getCamera: 0x801bbc20

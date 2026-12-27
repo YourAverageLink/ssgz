@@ -1,10 +1,7 @@
 use crate::{
     game::{
         collision::{get_ground_height, make_dummy_collider}, enemy::{AcEBc, AcEnBase, get_first_enemy}, events::ActorEventFlowMgr, file_manager, flag_managers::{DungeonflagManager, ItemflagManager, SceneflagManager, StoryflagManager}, player, reloader::{self, get_spawn_master, get_spawn_slave}
-    },
-    menus::main_menu,
-    system::{button::*, math::*, printf},
-    utils::{console::Console, menu::SimpleMenu, practice_saves::load_practice_save},
+    }, menus::main_menu, system::{button::*, math::*, printf}, utils::{console::Console, menu::SimpleMenu, practice_saves::{load_practice_save, load_save_from_path}},
 };
 
 use core::ffi::{c_double, c_float, c_int, c_uchar, c_uint, c_void};
@@ -1278,10 +1275,11 @@ fn simulate_knockdown(boko: &mut AcEBc, vel: &Vec3f) -> EBResult {
 }
 */
 
-const CSWW_SAVE: &str = "/saves/All Dungeons/Gate of Time Skip";
+const CSWW_SAVE: &str = "/saves/csww.sav\0";
 
 fn reload_csww() {
-    load_practice_save(CSWW_SAVE);
+    load_save_from_path(CSWW_SAVE);
+    reloader::soft_reset();
 }
 
 fn load_csww_entrance() {
