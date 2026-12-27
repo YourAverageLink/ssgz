@@ -1,5 +1,5 @@
 use std::fs;
-use std::fs::{OpenOptions, create_dir_all};
+use std::fs::OpenOptions;
 use std::io::Write;
 
 use crate::dol::Dol;
@@ -8,6 +8,7 @@ use crate::patch_loader::{PatchData, get_patch_data};
 use crate::paths::{
     custom_rel_path, extract_practice_saves_path, modified_dol_path, original_dol_path,
 };
+use crate::save_transfer::pack_practice_saves;
 
 pub fn do_gz_patches(version: GameVersion) -> anyhow::Result<()> {
     // Load necessary patch data for this version
@@ -39,30 +40,12 @@ pub fn do_gz_patches(version: GameVersion) -> anyhow::Result<()> {
 
 fn copy_practice_saves(patch_data: &PatchData) -> anyhow::Result<()> {
     let target_path = extract_practice_saves_path(patch_data.version);
-    // Only want to copy wiiking2.sav & skip.dat
-    let file_types = ["wiiking2.sav", "skip.dat"];
-    let mut files_to_copy = Vec::new();
-
-    for filename in file_types {
-        let pattern = format!("**/{}", filename);
-        files_to_copy.extend(
-            patch_data
-                .practice_saves_dir
-                .find(&pattern)?
-                .filter_map(|e| e.as_file()),
-        );
-    }
-
-    for file in files_to_copy {
-        let target_file = target_path.join(file.path());
-
-        // Create save parent directory if needed
-        if let Some(parent) = target_file.parent() {
-            create_dir_all(parent)?;
-        }
-
-        fs::write(target_file, file.contents())?;
-    }
+    pack_practice_saves(&patch_data.practice_saves_dir, &target_path)?;
+    // copy the CSWW practice save
+    fs::copy(
+        patch_data.practice_saves_dir.join("csww.sav"),
+        target_path.join("csww.sav"),
+    )?;
 
     Ok(())
 }

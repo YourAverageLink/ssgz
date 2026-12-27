@@ -92,14 +92,14 @@ pub struct SkipFlags {
 #[derive(Copy, Clone)]
 pub struct SkipData {
     pub skipData: [SkipFlags; 3usize],
-    pub unk: [u8; 128 - 108],
+    pub unk: [u8; 20], //128 - 108
 }
 
 #[repr(C, align(32))]
 #[derive(Copy, Clone)]
 pub struct SavedSaveFiles {
     pub regionCode: [u8; 4usize],
-    pub unk1:       [u8; 0x1C - 0x04],
+    pub unk1:       [u8; 0x18], // 0x1c - 0x04
     pub m_0x1C:     u32,
     pub saveFiles:  [SaveFile; 3usize],
     pub skipData:   SkipData,

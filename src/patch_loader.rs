@@ -1,8 +1,9 @@
-use include_dir::{Dir, include_dir};
 use serde::Deserialize;
 use std::collections::HashMap; // Why is this one directory higher than include_bytes / include_str???
+use std::path::PathBuf;
 
 use crate::iso_tools::GameVersion;
+use crate::paths::practice_saves_dir;
 
 // For custom rel info
 macro_rules! embed_rel {
@@ -26,7 +27,7 @@ pub struct PatchData {
     pub version: GameVersion,
     pub custom_rel: &'static [u8],
     pub patch_diffs: PatchDiffMap,
-    pub practice_saves_dir: Dir<'static>,
+    pub practice_saves_dir: PathBuf,
 }
 
 #[derive(Debug, Deserialize)]
@@ -49,13 +50,13 @@ pub fn get_patch_data(version: GameVersion) -> Option<PatchData> {
             version: GameVersion::NTSC1_0,
             custom_rel: embed_rel!("US"),
             patch_diffs: parse_diffs(embed_patch_diffs!("us")),
-            practice_saves_dir: include_dir!("practice-saves/US/saves/"),
+            practice_saves_dir: practice_saves_dir(GameVersion::NTSC1_0),
         }),
         GameVersion::JP => Some(PatchData {
             version: GameVersion::JP,
             custom_rel: embed_rel!("JP"),
             patch_diffs: parse_diffs(embed_patch_diffs!("jp")),
-            practice_saves_dir: include_dir!("practice-saves/JP/saves/"),
+            practice_saves_dir: practice_saves_dir(GameVersion::JP),
         }),
         _ => None,
     }

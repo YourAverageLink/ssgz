@@ -7,7 +7,7 @@ use crate::utils::{
     char_writer::{CharWriter, TextWriterBase},
     menu::get_y_bottom,
 };
-use core::fmt::Write;
+use core::{f32, fmt::Write};
 
 extern "C" {
     fn SCGetAspectRatio() -> u8;
@@ -20,8 +20,8 @@ const PANEL_MARGIN_Y: f32 = -22.0;
 const PANEL_HEIGHT_UNITS: f32 = 72.0;
 const PANEL_WIDTH_UNITS: f32 = 152.5;
 const SCREEN_WIDTH: f32 = 640.0;
-const STICK_NOTCH: f32 = 0.7071;
-const TWO_PI: f32 = 6.283185307179586;
+const STICK_NOTCH: f32 = f32::consts::FRAC_1_SQRT_2;
+const TWO_PI: f32 = f32::consts::TAU;
 const LABEL_GLOBAL_X_SHIFT: f32 = 0.7;
 const LABEL_GLOBAL_Y_SHIFT: f32 = -2.8;
 
@@ -76,13 +76,7 @@ impl Transform {
 }
 
 fn clamp01(v: f32) -> f32 {
-    if v < 0.0 {
-        0.0
-    } else if v > 1.0 {
-        1.0
-    } else {
-        v
-    }
+    v.clamp(0.0, 1.0)
 }
 
 fn min_f32(a: f32, b: f32) -> f32 {

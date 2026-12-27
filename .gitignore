@@ -174,5 +174,8 @@ original-dol*
 # ignore any custom setting source files
 custom_*.*
 
+practice-saves/*/custom/*
+!practice-saves/*/custom/README*
+
 # Mac DS_Store
 .DS_store

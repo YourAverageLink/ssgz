@@ -105,6 +105,10 @@ jobs:
       - name: Copy README
         run: cp README.md dist/
         shell: bash
+
+      - name: Copy practice saves
+        run: cp -r practice-saves dist/
+        shell: bash
       
       # MacOS app isn't usable out of the box, so need to include a script to remove the quarantine attribute
       - name: Create launch script for macOS

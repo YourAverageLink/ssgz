@@ -40,6 +40,7 @@ extern "C" {
     fn FlagManager__getFlagOrCounter(mgr: *mut c_void, flag: u16) -> u16;
     fn FlagManager__setFlagOrCounter(mgr: *mut c_void, flag: u16, value: u16);
     fn FlagManger__copyAllFromSave();
+    fn FlagManager__commitAllFlagManagers();
     fn setStoryflagToValue(flag: u16, value: u16);
     static STORYFLAG_MANAGER: *mut StoryflagManager;
     static SCENEFLAG_MANAGER: *mut SceneflagManager;
@@ -194,4 +195,8 @@ impl DungeonflagManager {
 
 pub fn copy_all_managers_from_save() {
     unsafe { FlagManger__copyAllFromSave() };
+}
+
+pub fn commit_all_flag_managers() {
+    unsafe { FlagManager__commitAllFlagManagers(); }
 }

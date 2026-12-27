@@ -6,6 +6,8 @@
 
 use core::ffi::{c_char, c_int, c_short, c_uchar, c_uint, c_ushort, c_void};
 
+use crate::game::{flag_managers, reloader};
+
 use super::save_file::{SaveFile, SavedSaveFiles, SkipData};
 
 #[repr(C)]
@@ -21,7 +23,7 @@ pub struct FileManager {
     pub field_0xa7b0:     [u8; 50usize],
     pub heroname:         [c_ushort; 18usize],
     pub field_0xa806:     [u8; 54usize],
-    pub field112_0xa83c:  u8,
+    pub selected_file_num:  u8,
     pub isFileEmpty:      [u8; 3usize],
     pub isFileUnk1:       [u8; 3usize],
     pub isFileUnk2:       [u8; 3usize],
@@ -72,6 +74,11 @@ extern "C" {
     fn FileManager__LoadSelectedToFileA(_: *mut FileManager);
     fn FileManager__GetCurrentHealth(_: *mut FileManager) -> u16;
     fn FileManager__GetCurrentFile(_: *const FileManager) -> *mut SaveFile;
+    fn FileManager__getAreaT1(_: *mut FileManager) -> *const u8;
+    fn FileManager__getNightT1(_: *mut FileManager) -> u8;
+    fn FileManager__getEntranceT1(_: *mut FileManager) -> u8;
+    fn FileManager__getForcedLayerT1(_: *mut FileManager) -> u8;
+    fn FileManager__getLoadRoomT1(_: *mut FileManager) -> u8;
     fn SaveManager__initializeWriteSave(_: *mut SaveManager);
     fn SaveManager__save(_: *mut SaveManager, entranceT1LoadFlag: bool, full: bool);
 }
@@ -129,5 +136,34 @@ pub fn initialize_write_save() {
 pub fn trigger_save() {
     unsafe {
         SaveManager__save(SAVE_MANAGER, false, true);
+    }
+}
+
+pub fn start_saved_file_maybe() {
+    unsafe {
+        reloader::set_reloader_type(1);
+        let save_files = &(*get_saved_save_files()).saveFiles;
+        let mut curr_file_idx = 0;
+        for (idx, file) in save_files.iter().enumerate() {
+            let best_file = &save_files[curr_file_idx];
+            if file.savedTimeHi > best_file.savedTimeHi
+                || (file.savedTimeHi == best_file.savedTimeHi
+                    && file.savedTimeLo > best_file.savedTimeLo)
+            {
+                curr_file_idx = idx;
+            }
+        }
+        let active_file = &save_files[curr_file_idx];
+        let stage_name = &active_file.area_t1;
+        let room = active_file.load_room_t1;
+        let layer = active_file.forced_layer_t1;
+        let entrance = active_file.entrance_t1;
+        let forced_night = active_file.night_t1;
+        (*FILE_MANAGER).FA = *active_file;
+        (*FILE_MANAGER).selected_file_num = curr_file_idx as u8;
+        flag_managers::copy_all_managers_from_save();
+        flag_managers::commit_all_flag_managers();
+        reloader::trigger_entrance(stage_name.as_ptr() as *const u8, room as u8, layer, entrance, forced_night, 0, 0, 15, 0xff);
+        reloader::set_reload_trigger(5);
     }
 }

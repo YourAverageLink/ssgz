@@ -48,6 +48,7 @@ pub struct ReloadColorFader {
 extern "C" {
     static mut SPAWN_MASTER: SpawnStruct;
     static mut SPAWN_SLAVE: SpawnStruct;
+    static mut TITLE_LOADER: *mut c_void; // probably wrong but AP reads this byte to check if on title screen
     static mut RELOADER_PTR: *mut Reloader;
     static mut RELOADER_TYPE: u8;
     static mut reload_color_fader: *mut ReloadColorFader;
@@ -65,6 +66,7 @@ extern "C" {
         param_9: u8,
     );
     fn doSoftResetMaybe(fader: *mut ReloadColorFader);
+    fn loadTitleScreen(params: u32);
 }
 
 pub fn get_ptr() -> *mut Reloader {
@@ -130,4 +132,12 @@ pub fn soft_reset() {
 
 pub fn in_reset() -> bool {
     unsafe { is_valid_game_ptr(reload_color_fader) && (*reload_color_fader).other_state == 1}
+}
+
+pub fn is_on_title_screen() -> bool {
+    unsafe { !TITLE_LOADER.is_null() }
+}
+
+pub fn load_title_screen() {
+    unsafe { loadTitleScreen(0); }
 }

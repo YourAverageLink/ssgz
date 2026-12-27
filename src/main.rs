@@ -5,6 +5,7 @@ mod iso_tools;
 mod patch_loader;
 mod patcher;
 mod paths;
+mod save_transfer;
 
 use anyhow::Context;
 use clap::Parser;
